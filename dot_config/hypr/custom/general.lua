@@ -19,6 +19,12 @@ hl.monitor({
     scale    = 1,
 })
 
+-- Right-hand "Super" key: the CX/AULA wireless board emits KEY_COMPOSE
+-- (xkb <COMP>, aliased to <MENU>), so it resolved to the Menu keysym and never
+-- acted as Mod4. This stock xkb option maps that key to Super_R and adds it to
+-- Mod4, giving a working right-hand Super modifier.
+hl.config({ input = { kb_options = "altwin:menu_win" } })
+
 -- Touchpad gestures (restored from the pre-Lua general.conf)
 hl.gesture({ fingers = 3, direction = "swipe", action = "move" })
 hl.gesture({ fingers = 3, direction = "pinch", action = "float" })

@@ -113,6 +113,7 @@ irqbalance
 isoimagewriter
 itinerary
 iwd
+jdk21-openjdk
 juk
 jwt-cli
 k3b
@@ -245,7 +246,6 @@ kwordquiz
 kwrited
 libva-utils
 linux-firmware
-linux-headers
 linux-lts
 linux-lts-headers
 lokalize
@@ -339,6 +339,7 @@ rofi
 ruff
 runc
 satty
+scrcpy
 sddm
 sddm-kcm
 seahorse

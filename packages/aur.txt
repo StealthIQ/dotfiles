@@ -8,6 +8,7 @@ brave-bin
 colord-kde
 conky-lua-nv
 debtap
+deskreen-ce-bin
 downgrade
 droidcam
 espanso-wayland-git
