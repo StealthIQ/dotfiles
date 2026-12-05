@@ -107,7 +107,7 @@ hl.define_submap("global", function()
     -- Random wallpaper
     hl.bind("CTRL + SUPER + T", hl.dsp.exec_cmd("qs -c ii ipc call TEST_ALIVE || ~/.config/quickshell/ii/scripts/colors/switchwall.sh"))
     -- [hidden] Change wallpaper (fallback)
-    hl.bind("CTRL + SUPER + R", hl.dsp.exec_cmd("killall ydotool qs quickshell; qs -c ii &"))
+    hl.bind("CTRL + SUPER + R", hl.dsp.exec_cmd("killall ydotool; systemctl --user restart quickshell-ii.service"))
     -- Restart widgets
     hl.bind("CTRL + SUPER + P", hl.dsp.global("quickshell:panelFamilyCycle"))
     -- Cycle panel family

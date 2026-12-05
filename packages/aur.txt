@@ -7,6 +7,7 @@ awatcher-git
 brave-bin
 colord-kde
 conky-lua-nv
+cursor-bin
 debtap
 deskreen-ce-bin
 downgrade
@@ -18,7 +19,6 @@ figma-linux
 geekbench
 gestures
 gnome-shell-extension-systemd-manager
-google-cloud-cli
 icat
 illogical-impulse-audio
 illogical-impulse-backlight

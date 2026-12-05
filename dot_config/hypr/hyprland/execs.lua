@@ -38,7 +38,11 @@
 -- Autostart
 hl.on("hyprland.start", function()
     hl.exec_cmd("~/.config/hypr/hyprland/scripts/start_geoclue_agent.sh")
-    hl.exec_cmd("pidof qs || qs -c ii &")
+    -- Shell is owned by the systemd user unit quickshell-ii.service
+    -- (WantedBy=graphical-session.target). Starting it here as well gives two bars.
+    -- `start` is a no-op when the unit is already running.
+    -- Restart with: systemctl --user restart quickshell-ii.service
+    hl.exec_cmd("systemctl --user start quickshell-ii.service")
     hl.exec_cmd("~/.config/hypr/custom/scripts/__restore_video_wallpaper.sh")
     hl.exec_cmd("gnome-keyring-daemon --start --components=secrets")
     hl.exec_cmd("hypridle")

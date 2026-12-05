@@ -95,7 +95,7 @@ hl.config({
             enabled = true,
             range = 20,
             offset = "0 2",
-            render_power = 10,
+            render_power = 4, -- Hyprland caps this at 4 (higher values abort the config)
             color = "rgba(00000020)",
         },
         -- Dim

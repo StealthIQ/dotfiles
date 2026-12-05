@@ -1,0 +1,106 @@
+#!/usr/bin/env bash
+# buds-mode — toggle CMF Buds between music quality and earbud microphone.
+#
+# Usage:
+#   buds-mode          toggle to the other mode
+#   buds-mode music    force high-quality music mode (mic off)
+#   buds-mode voice    force voice mode (earbud mic on)
+
+set -euo pipefail
+
+CARD='bluez_card.3C_B0_ED_C2_9E_E7'
+BUDS_SOURCE='bluez_input.3C:B0:ED:C2:9E:E7'
+LAPTOP_SOURCE='alsa_input.pci-0000_c4_00.6.HiFi__Mic1__source'
+
+# Rename these freely — they are what the pop-up notification shows.
+LABEL_MUSIC='Music Mode'
+LABEL_VOICE='Voice Mode'
+NOTE_MUSIC='High-quality audio - earbud mic off'
+NOTE_VOICE='Earbud mic active - voice and dictation'
+
+current_profile() {
+    pactl list cards 2>/dev/null \
+        | awk -v card="$CARD" '
+            index($0, "Name: " card) { found = 1 }
+            found && /Active Profile:/ { print $3; exit }
+          '
+}
+
+buds_sink() {
+    pactl list short sinks 2>/dev/null \
+        | awk '$2 ~ /^bluez_output\.3C_B0_ED_C2_9E_E7/ { print $2; exit }'
+}
+
+# Sometimes the A2DP profile briefly vanishes while Bluetooth re-enumerates.
+# Retry a few times instead of failing silently.
+switch_profile() {
+    local target="$1" attempt
+    for attempt in 1 2 3; do
+        if pactl set-card-profile "$CARD" "$target" 2>/dev/null; then
+            return 0
+        fi
+        sleep 1
+    done
+    notify-send -u critical 'buds-mode' "Could not switch to $target" || true
+    return 1
+}
+
+set_voice() {
+    if [[ "$(current_profile)" != 'headset-head-unit' ]]; then
+        switch_profile 'headset-head-unit' || return 1
+        sleep 1
+    fi
+    pactl set-default-source "$BUDS_SOURCE" || true
+    pactl set-source-mute "$BUDS_SOURCE" 0 || true
+    local sink
+    sink="$(buds_sink)"
+    [[ -n "$sink" ]] && pactl set-default-sink "$sink" || true
+    notify-send -u normal -i audio-input-microphone "$LABEL_VOICE" "$NOTE_VOICE" || true
+}
+
+set_music() {
+    if [[ "$(current_profile)" != 'a2dp-sink' ]]; then
+        switch_profile 'a2dp-sink' || return 1
+        sleep 1
+    fi
+    pactl set-default-source "$LAPTOP_SOURCE" || true
+    local sink
+    sink="$(buds_sink)"
+    [[ -n "$sink" ]] && pactl set-default-sink "$sink" || true
+    notify-send -u normal -i audio-headphones "$LABEL_MUSIC" "$NOTE_MUSIC" || true
+}
+
+# Guard: do nothing at all unless the buds card is actually present.
+if ! pactl list short cards 2>/dev/null | grep -qF "$CARD"; then
+    notify-send -u normal 'buds-mode' 'CMF Buds are not connected - no change' || true
+    echo 'CMF Buds are not connected.' >&2
+    exit 1
+fi
+
+profile="$(current_profile)"
+if [[ -z "$profile" ]]; then
+    echo 'Could not read the CMF Buds profile.' >&2
+    exit 1
+fi
+
+case "${1:-toggle}" in
+    voice)
+        set_voice
+        ;;
+    music)
+        set_music
+        ;;
+    toggle)
+        if [[ "$profile" == 'headset-head-unit' ]]; then
+            set_music
+        else
+            set_voice
+        fi
+        ;;
+    *)
+        echo "Usage: ${0##*/} [toggle|music|voice]" >&2
+        exit 2
+        ;;
+esac
+
+echo "Now: $(current_profile)"

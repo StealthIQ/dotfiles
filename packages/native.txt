@@ -97,6 +97,7 @@ gitleaks
 glab
 gnome-browser-connector
 go
+google-cloud-cli
 granatier
 grantlee-editor
 grub

@@ -149,6 +149,23 @@ hl.bind("SUPER + F1", hl.dsp.exec_cmd("playerctl play-pause || mpc toggle"), { l
 hl.bind("SUPER + F2", hl.dsp.exec_cmd("playerctl next || mpc next"), { locked = true })
 hl.bind("SUPER + F3", hl.dsp.exec_cmd("playerctl previous || mpc prev"), { locked = true })
 
+-- CMF Buds: toggle music quality <-> voice (earbud mic)
+-- ALT+P also works from the terminal as `buds-mode`.
+hl.bind(
+	"ALT + P",
+	hl.dsp.exec_cmd("~/.config/hypr/custom/scripts/buds-mode"),
+	{ description = "Toggle earbuds: Music / Voice (mic) mode" }
+)
+
+-- Lid switch: keep running with the lid closed, or fall back to logind's
+-- normal lid action. No root: the user unit lid-keep-awake.service holds a
+-- handle-lid-switch inhibitor while it runs.
+hl.bind(
+	"SUPER + ALT + L",
+	hl.dsp.exec_cmd("~/.config/hypr/scripts/lid-switch-toggle.sh"),
+	{ description = "Keep running with lid closed (toggle)" }
+)
+
 -- Clipboard History & Vicinae Launcher
 hl.unbind("SUPER + V") -- drop the default Quickshell/fuzzel clipboard binds from hyprland/keybinds.lua
 hl.bind("SUPER + V", hl.dsp.exec_cmd("vicinae 'vicinae://launch/clipboard/history?toggle=true'")) -- Vicinae Clipboard History
@@ -156,12 +173,19 @@ hl.bind(
 	"SUPER + ALT + V",
 	hl.dsp.exec_cmd("pkill fuzzel || cliphist list | fuzzel --match-mode fzf --dmenu | cliphist decode | wl-copy")
 ) -- Fast Fuzzel Cliphist Search
+-- Vibe CLI has no clipboard image paste on Linux, so this turns the clipboard
+-- image into an @mention and types it into the focused Vibe prompt.
+hl.bind(
+	"SUPER + SHIFT + V",
+	hl.dsp.exec_cmd("vibe-img --type"),
+	{ description = "Vibe: clipboard image as @mention" }
+)
 hl.bind("SUPER + A", hl.dsp.exec_cmd("vicinae toggle"))
 hl.bind("SUPER + SHIFT + D", hl.dsp.exec_cmd("vicinae 'vicinae://launch/clipboard/history?toggle=true'"))
 hl.bind("SUPER + Period", hl.dsp.exec_cmd("vicinae vicinae://extensions/vicinae/core/search-emojis"))
 hl.bind("SUPER + SHIFT + X", hl.dsp.exec_cmd("promptforge --professor --sound"))
 hl.bind("SUPER + X", hl.dsp.exec_cmd("bash ~/.config/sxhkd/scripts/tele_vids.sh")) -- Telegram Desktop videos (top level only, resumes)
-hl.bind("CTRL + X", hl.dsp.exec_cmd("bash ~/.config/sxhkd/scripts/tele_vids.sh --kill")) -- Quit mpv, saving playback position
+hl.bind("SUPER + X", hl.dsp.exec_cmd("bash ~/.config/sxhkd/scripts/tele_vids.sh --kill")) -- Quit mpv, saving playback position
 
 -- Mouse Binds
 hl.bind("SUPER + mouse:272", hl.dsp.window.drag(), { mouse = true })
@@ -170,6 +194,8 @@ hl.bind("SUPER + mouse:273", hl.dsp.window.resize(), { mouse = true })
 -- Optional private additions (not in the public repo)
 package.loaded["custom.private"] = nil
 if package.searchpath("custom.private", package.path) then
-    local ok, err = pcall(require, "custom.private")
-    if not ok then print("WARN: custom.private: " .. tostring(err)) end
+	local ok, err = pcall(require, "custom.private")
+	if not ok then
+		print("WARN: custom.private: " .. tostring(err))
+	end
 end

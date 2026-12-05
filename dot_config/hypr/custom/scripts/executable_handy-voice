@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# Super+Shift+Z wrapper: force voice mode, run Handy, then restore music mode
+# once Handy's microphone stream is gone (i.e. the dictation has finished).
+#
+# Everything mode-related is skipped when the CMF Buds are not connected,
+# so Handy keeps working with whatever mic you normally use.
+#
+# Handy 0.9.8 has no "recording finished" hook, so we watch its capture stream.
+set -uo pipefail
+
+BUDS_MODE="$HOME/.config/hypr/custom/scripts/buds-mode"
+BUDS_CARD='bluez_card.3C_B0_ED_C2_9E_E7'
+HANDY_STREAM='ALSA plug-in [handy]'
+
+buds_connected() {
+    pactl list short cards 2>/dev/null | grep -qF "$BUDS_CARD"
+}
+
+wait_for_stream() {
+    local deadline=$((SECONDS + 10))
+    until pactl list source-outputs 2>/dev/null | grep -qF "$HANDY_STREAM"; do
+        if (( SECONDS >= deadline )); then
+            return 1
+        fi
+        sleep 0.25
+    done
+}
+
+wait_for_stream_to_end() {
+    local deadline=$((SECONDS + 3600))
+    while pactl list source-outputs 2>/dev/null | grep -qF "$HANDY_STREAM"; do
+        if (( SECONDS >= deadline )); then
+            return 1
+        fi
+        sleep 0.5
+    done
+}
+
+# No buds: just run Handy normally with the existing/default mic.
+if ! buds_connected; then
+    handy --toggle-transcription
+    exit $?
+fi
+
+# 1. Always force the earbud mic on — never toggle.
+"$BUDS_MODE" voice || exit 1
+
+# 2. Start or stop Handy (official CLI, same as its USR2 shortcut).
+handy --toggle-transcription || exit 1
+
+# 3. Wait for the dictation to end, then go back to music mode.
+wait_for_stream && wait_for_stream_to_end
+"$BUDS_MODE" music

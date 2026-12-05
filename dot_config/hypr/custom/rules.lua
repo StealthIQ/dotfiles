@@ -88,6 +88,53 @@ hl.window_rule({
     suppress_event = "fullscreen",
 })
 
+-- ---------------------------------------------------------------------------
+-- AutoApplyMax automation browser (dev.sh launches it with
+-- `--class=autoapplymax-dev`, and web apps are driven over CDP).
+--
+-- A CDP-driven Chromium asks the compositor to activate itself on every page
+-- switch (Page.bringToFront, chrome.tabs.update {active:true}). Hyprland grants
+-- that because misc.focus_on_activate is true, so the window jumps in front of
+-- whatever you are typing in. Suppressing the activate events for this class
+-- keeps the browser fully usable — visible, clickable, scriptable — while it
+-- never steals keyboard focus. Pinning it to its own workspace stops it landing
+-- on the workspace your cursor is on.
+--
+-- Peek at it with: hyprctl dispatch workspace name:autoapply
+-- ---------------------------------------------------------------------------
+
+hl.window_rule({
+    name  = "autoapply-browser-workspace",
+    match = {
+        class = "^(autoapplymax-dev|chromium)$",
+    },
+    workspace = "6 silent",
+})
+
+hl.window_rule({
+    name  = "autoapply-browser-no-activate",
+    match = {
+        class = "^(autoapplymax-dev|chromium)$",
+    },
+    suppress_event = "activate",
+})
+
+hl.window_rule({
+    name  = "autoapply-browser-no-activatefocus",
+    match = {
+        class = "^(autoapplymax-dev|chromium)$",
+    },
+    suppress_event = "activatefocus",
+})
+
+hl.window_rule({
+    name  = "autoapply-browser-no-initial-focus",
+    match = {
+        class = "^(autoapplymax-dev|chromium)$",
+    },
+    no_initial_focus = true,
+})
+
 
 
 
